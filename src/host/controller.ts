@@ -1443,7 +1443,7 @@ export class AccessController {
     this.activeLoginDirs.add(tmpDir);
     const tmpPath = path.join(tmpDir, 'link.html');
     try {
-      await writeFile(tmpPath, loginLinkHtml(authenticatedUrl), { mode: 0o600, flag: 'wx' });
+      await writeFile(tmpPath, loginLinkHtml(authenticatedUrl, this.language), { mode: 0o600, flag: 'wx' });
       let run = await this.runCli(runtime, buildSendFileArgs(tmpPath, sendTarget), signal);
       if (!run.ok && run.failure.code === 'DAEMON_DOWN') {
         // Transient: the daemon may have been mid-restart (e.g. plugin

@@ -66,12 +66,15 @@ export function buildSendFileArgs(localPath, target) {
  * as fallback text. The URL carries the launch token — callers must
  * treat the result as sensitive and never log it.
  */
-export function loginLinkHtml(url) {
+export function loginLinkHtml(url, language = 'zh') {
     const escaped = url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const en = language === 'en';
+    const title = en ? 'DSH sign-in' : 'DSH 登录';
+    const linkText = en ? 'Tap to finish signing in to DSH' : '点此完成 DSH 登录';
     return [
         '<!doctype html>',
-        '<html><head><meta charset="utf-8"><title>DSH 登录</title></head><body>',
-        '<p style="font-size:18px"><a href="' + escaped + '">点此完成 DSH 登录</a></p>',
+        `<html><head><meta charset="utf-8"><title>${title}</title></head><body>`,
+        '<p style="font-size:18px"><a href="' + escaped + '">' + linkText + '</a></p>',
         '<p style="font-size:12px;word-break:break-all">' + escaped + '</p>',
         '</body></html>',
         '',

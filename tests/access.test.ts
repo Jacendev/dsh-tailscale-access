@@ -633,6 +633,9 @@ describe('argv audit', () => {
     const html = loginLinkHtml('https://h.example/?token=abc&x=1');
     assert.match(html, /href="https:\/\/h\.example\/\?token=abc&amp;x=1"/);
     assert.match(html, /点此完成 DSH 登录/);
+    const htmlEn = loginLinkHtml('https://h.example/?token=abc&x=1', 'en');
+    assert.match(htmlEn, /Tap to finish signing in to DSH/);
+    assert.doesNotMatch(htmlEn, /点此完成/);
     assert.deepEqual(buildLogoutArgs(), ['logout']);
   });
 });
