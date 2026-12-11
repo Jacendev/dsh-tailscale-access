@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 ## Prerequisites (owner-run, once)
 
+**Requirements**: DeepSeek Harness (`dsh`) with the web profile; Node.js >= 22.18 is needed only to build/test from source (installing from the repository URL needs no build). Developed and tested against `dsh 0.2.2-rc.5` and Tailscale 1.106.4. The plugin reaches host services (`subprocess`, `webServer`, `connection`, `tools`, `configEditor`) through structural interfaces only — if a future DSH reshapes any of them, the affected surface degrades to explanatory hints instead of failing the load.
+
 Two runtimes are supported; **`tailscaleMode: 'auto'` (the code default) uses the system install when present and falls back to the bundled daemon otherwise** — the machine does not need Tailscale pre-installed. **Note:** this bundle's shipped `cordis.patch.yml` pins `tailscaleMode: 'bundled'` for new installs, so a fresh install runs its own bundled node until you change that line to `'system'`/`'auto'`.
 
 **System Tailscale** (zero setup beyond the install itself):

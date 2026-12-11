@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 ## 前置（机主手工，一次即可）
 
+**要求**：带 web profile 的 DeepSeek Harness（`dsh`）；Node.js >= 22.18 仅从源码构建/测试时需要（从仓库 URL 安装无需构建）。开发与测试基线：`dsh 0.2.2-rc.5`、Tailscale 1.106.4。插件仅通过结构化接口访问宿主服务（`subprocess`、`webServer`、`connection`、`tools`、`configEditor`）——未来 DSH 若改动其中任一接口，受影响的界面会降级为说明性提示，而不会导致整个插件加载失败。
+
 支持两种运行时；**`tailscaleMode: 'auto'`（代码默认）优先用系统安装、缺失时自动回退内置守护进程**——机器上不装 Tailscale 也能用。**注意：** 本 bundle 自带的 `cordis.patch.yml` 为新装钉了 `tailscaleMode: 'bundled'`，所以全新安装默认用内置节点；把该行改成 `'system'`/`'auto'` 即可回到跟随系统版。
 
 **系统版 Tailscale**（安装后零配置）：
