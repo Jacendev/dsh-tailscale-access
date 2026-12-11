@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tailscale access",
+    "description": "Open this machine's DSH Web GUI on your own other devices — only inside your tailnet, never on the public internet. In Settings → Tailscale access, click Enable Serve once: DSH stays on loopback behind Tailscale Serve, and by default that click also trusts this node's DNS name, so no restart flags are needed. Disable Serve removes only this plugin's own entry. On the other device, open the clean https://<node>.<tailnet>.ts.net/ address and sign in once with the ?token=… startup URL (or the panel's Taildrop/QR helpers); the signed cookie then keeps you in. Status and the tailscale_access tool never show a token URL. No system Tailscale needed on Linux/macOS — a bundled daemon can run instead.",
+    "detail": "docs/DETAIL.md"
+  }
+}

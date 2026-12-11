@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tailscale 远程访问",
+    "description": "在自己的其他设备上打开本机 DSH Web GUI——仅限 tailnet 内，绝不发布到公网。在「设置 → Tailscale 远程访问」点一次「启用 Serve」即可：DSH 继续只监听回环、由 Tailscale Serve 反向代理，默认这次点击还会自动信任本节点 DNS 名，不必加启动参数；「关闭 Serve」只移除本插件这一条。在另一台设备打开干净地址 https://<节点>.<tailnet>.ts.net/，用本机启动行的 ?token=… 地址登录一次（也可经面板 Taildrop/二维码），换取签名 cookie 后长期免登。状态与 tailscale_access 工具从不显示 token 地址。Linux/macOS 无需装系统版 Tailscale，可改用内置版。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "Version": "1.106.4",
+  "BackendState": "Running",
+  "TailscaleIPs": ["100.0.0.1"],
+  "Self": {
+    "ID": "nEXAMPLE000000000",
+    "HostName": "my-host",
+    "DNSName": "example.tailnet.ts.net.",
+    "OS": "linux",
+    "Online": true
+  },
+  "MagicDNSSuffix": "tailnet.ts.net",
+  "CurrentTailnet": {
+    "Name": "example.github",
+    "MagicDNSSuffix": "tailnet.ts.net",
+    "MagicDNSEnabled": true
+  }
+}

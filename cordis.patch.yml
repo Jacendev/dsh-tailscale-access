@@ -1,0 +1,11 @@
+- insert:
+    - id: dsh-tailscale-access
+      name: '@local/dsh-tailscale-access'
+      config:
+        # Use the plugin-bundled tailscaled (userspace, no system service
+        # or sudo needed). NOTE: the code default is 'auto', but this
+        # shipped patch deliberately pins 'bundled' — a fresh install
+        # therefore runs its own bundled node instead of the system one.
+        # Remove this line (or set 'system'/'auto') to use the
+        # OS-installed Tailscale.
+        tailscaleMode: 'bundled'

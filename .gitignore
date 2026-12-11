@@ -1,0 +1,16 @@
+# Dependencies (the profile links this package, so a local install may exist)
+node_modules/
+
+# Local scratch space
+*.log
+.DS_Store
+Thumbs.db
+
+# Design/review documents kept beside the code while implementing; not part of the repo.
+PLAN.md
+REVIEW.md
+local-archive/
+
+# Local tooling scratch space
+.commandcode/
+.probe/
