@@ -1501,6 +1501,15 @@ describe('auto-trust transforms', () => {
     assert.deepEqual(nextPublicUrl('https://custom.example/', url), { action: 'skip' });
     assert.equal(nextPublicUrl({ __jsExpr: 'ctx.webStartup.somethingElse' }, url).action, 'refuse');
   });
+
+  it('refuse reasons localize with the language argument (zh default)', () => {
+    const refused = nextTrustedHosts({ __jsExpr: 'window.__X__' }, dns, 'en');
+    assert.equal(refused.action, 'refuse');
+    if (refused.action === 'refuse') assert.match(refused.reason, /custom expression/);
+    const refusedUrl = nextPublicUrl(42, `https://${dns}/`, 'en');
+    assert.equal(refusedUrl.action, 'refuse');
+    if (refusedUrl.action === 'refuse') assert.match(refusedUrl.reason, /unrecognized shape/);
+  });
 });
 
 describe('auto-trust on enable', () => {

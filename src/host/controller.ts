@@ -35,7 +35,8 @@ import type { ConfigEditorLike, ConfigTransform } from './autotrust.ts';
 // Re-exported for compatibility (tests and index.ts still import from here).
 export { isValidDnsHost, nextPublicUrl, nextTrustedHosts };
 export type { ConfigEditorLike, ConfigTransform };
-import { advertisedHost, buildHints, COPY, restartCommand } from './hints.ts';
+import { advertisedHost, buildHints, restartCommand } from './hints.ts';
+import { COPY } from './copy.ts';
 import type { HintInputs, PortSource } from './hints.ts';
 export { buildHints, restartCommand };
 export type { HintInputs, PortSource };
@@ -746,10 +747,10 @@ export class AccessController {
       }
     };
     if (needTrust) {
-      await attemptRow('connection', 'trustedHosts', (current) => nextTrustedHosts(current, dnsName));
+      await attemptRow('connection', 'trustedHosts', (current) => nextTrustedHosts(current, dnsName, this.language));
     }
     if (needPublicUrl) {
-      await attemptRow('web-runtime', 'publicUrl', (current) => nextPublicUrl(current, accessUrl));
+      await attemptRow('web-runtime', 'publicUrl', (current) => nextPublicUrl(current, accessUrl, this.language));
     }
     if (!changed) return;
 

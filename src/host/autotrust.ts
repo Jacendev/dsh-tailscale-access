@@ -15,6 +15,8 @@
  * to `!!js` scalars when it writes the profile patch.
  */
 
+import type { AccessLanguage } from '../shared/types.ts';
+
 /** Structural slice of the profile configEditor service (ctx.configEditor). */
 export interface ConfigEditorLike {
   entries(): Array<{ options: { id: string; name?: string } }>;
@@ -72,7 +74,8 @@ function exprContainsQuoted(expr: string, value: string): boolean {
   return expr.includes(`'${value}'`) || expr.includes(`"${value}"`);
 }
 
-export function nextTrustedHosts(current: unknown, dnsName: string): ConfigTransform {
+export function nextTrustedHosts(current: unknown, dnsName: string, language: AccessLanguage = 'zh'): ConfigTransform {
+  const en = language === 'en';
   const literal = `'${dnsName}'`;
   if (current === undefined || current === null) {
     return { action: 'set', value: { __jsExpr: `[${literal}, ...(ctx.webStartup.trustedHosts ?? [])]` } };
@@ -83,16 +86,27 @@ export function nextTrustedHosts(current: unknown, dnsName: string): ConfigTrans
     if (expr.trim() === 'ctx.webStartup.trustedHosts') {
       return { action: 'set', value: { __jsExpr: `[${literal}, ...ctx.webStartup.trustedHosts]` } };
     }
-    return { action: 'refuse', reason: `connection.trustedHosts 是自定义表达式（${expr}），未自动改写` };
+    return {
+      action: 'refuse',
+      reason: en
+        ? `connection.trustedHosts is a custom expression (${expr}); not auto-rewritten`
+        : `connection.trustedHosts 是自定义表达式（${expr}），未自动改写`,
+    };
   }
   if (Array.isArray(current)) {
     if (current.includes(dnsName)) return { action: 'skip' };
     return { action: 'set', value: [...current, dnsName] };
   }
-  return { action: 'refuse', reason: 'connection.trustedHosts 形态不识别，未自动改写' };
+  return {
+    action: 'refuse',
+    reason: en
+      ? 'connection.trustedHosts has an unrecognized shape; not auto-rewritten'
+      : 'connection.trustedHosts 形态不识别，未自动改写',
+  };
 }
 
-export function nextPublicUrl(current: unknown, accessUrl: string): ConfigTransform {
+export function nextPublicUrl(current: unknown, accessUrl: string, language: AccessLanguage = 'zh'): ConfigTransform {
+  const en = language === 'en';
   if (current === undefined || current === null) {
     return { action: 'set', value: { __jsExpr: `ctx.webStartup.publicUrl ?? '${accessUrl}'` } };
   }
@@ -102,11 +116,21 @@ export function nextPublicUrl(current: unknown, accessUrl: string): ConfigTransf
     if (expr.trim() === 'ctx.webStartup.publicUrl') {
       return { action: 'set', value: { __jsExpr: `ctx.webStartup.publicUrl ?? '${accessUrl}'` } };
     }
-    return { action: 'refuse', reason: `web-runtime.publicUrl 是自定义表达式（${expr}），未自动改写` };
+    return {
+      action: 'refuse',
+      reason: en
+        ? `web-runtime.publicUrl is a custom expression (${expr}); not auto-rewritten`
+        : `web-runtime.publicUrl 是自定义表达式（${expr}），未自动改写`,
+    };
   }
   if (typeof current === 'string') {
     // A literal publicUrl is an explicit owner choice; never override it.
     return { action: 'skip' };
   }
-  return { action: 'refuse', reason: 'web-runtime.publicUrl 形态不识别，未自动改写' };
+  return {
+    action: 'refuse',
+    reason: en
+      ? 'web-runtime.publicUrl has an unrecognized shape; not auto-rewritten'
+      : 'web-runtime.publicUrl 形态不识别，未自动改写',
+  };
 }

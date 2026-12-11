@@ -16,6 +16,7 @@
  */
 
 import type { AccessController } from './controller.ts';
+import { routeCopy } from './copy.ts';
 
 export interface RouteLoggerLike {
   warn(message: string, ...rest: unknown[]): void;
@@ -162,7 +163,7 @@ export function registerRoutes(deps: RoutesDeps): () => void {
         // this op carries only a human message, never the URL.
         const device = typeof body.device === 'string' ? body.device : '';
         if (!device) {
-          throw new ValidationError(controller.language === 'en' ? 'Missing target device' : '缺少目标设备');
+          throw new ValidationError(routeCopy(controller.language).missingDevice);
         }
         return controller.sendLoginLink(device, signal);
       }
@@ -171,7 +172,7 @@ export function registerRoutes(deps: RoutesDeps): () => void {
         // is an SVG rendering of the token URL (no plain token text).
         return controller.loginQr(signal);
       default:
-        throw new ValidationError(controller.language === 'en' ? `Unknown operation: ${op}` : `未知操作：${op}`);
+        throw new ValidationError(routeCopy(controller.language).unknownOperation(op));
     }
   };
 
@@ -208,17 +209,13 @@ export function registerRoutes(deps: RoutesDeps): () => void {
         error instanceof PayloadTooLargeError ? 413 : error instanceof ValidationError || error instanceof SyntaxError ? 400 : 500;
       if (status === 500) logger?.warn(`dsh-tailscale-access: ${op} failed`, error);
       // Neutral-English sentinel messages from readJson render in the
-      // controller's language (Minor: no hardcoded Chinese for `en`).
-      const en = controller.language === 'en';
+      // controller's language (no hardcoded Chinese for `en`).
+      const copy = routeCopy(controller.language);
       const message =
         error instanceof PayloadTooLargeError
-          ? en
-            ? 'Request body too large'
-            : '请求体过大'
+          ? copy.bodyTooLarge
           : rawMessage === 'request body is not valid JSON'
-            ? en
-              ? 'Request body is not valid JSON'
-              : '请求体不是合法 JSON'
+            ? copy.bodyNotJson
             : rawMessage;
       sendJson(res, status, { ok: false, error: message });
     }

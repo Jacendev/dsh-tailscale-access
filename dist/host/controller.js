@@ -31,7 +31,8 @@ import { bundledBinariesPresent, bundledLayout, ensureBundledBinaries } from "./
 import { AutoTrustAbort, isValidDnsHost, nextPublicUrl, nextTrustedHosts } from "./autotrust.js";
 // Re-exported for compatibility (tests and index.ts still import from here).
 export { isValidDnsHost, nextPublicUrl, nextTrustedHosts };
-import { advertisedHost, buildHints, COPY, restartCommand } from "./hints.js";
+import { advertisedHost, buildHints, restartCommand } from "./hints.js";
+import { COPY } from "./copy.js";
 export { buildHints, restartCommand };
 import { qrSvg } from "./qrcode.js";
 import { buildDaemonArgs, buildDisableArgs, buildEnableArgs, buildLoginArgs, buildLogoutArgs, buildNodeStatusArgs, buildSendFileArgs, buildServeStatusArgs, bundledArch, DEFAULT_BUNDLED_VERSION, DEFAULT_BACKEND_PORT, describeServeEntry, extractAuthUrl, isLoopbackProxyTo, isOursServeEntry, loginLinkHtml, normalizePort, parseNodeStatus, parseServeStatus, planDisable, planEnable, portFromOrigin, runTailscale, spawnLongRunning, withSocket, } from "./tailscale.js";
@@ -605,10 +606,10 @@ export class AccessController {
             }
         };
         if (needTrust) {
-            await attemptRow('connection', 'trustedHosts', (current) => nextTrustedHosts(current, dnsName));
+            await attemptRow('connection', 'trustedHosts', (current) => nextTrustedHosts(current, dnsName, this.language));
         }
         if (needPublicUrl) {
-            await attemptRow('web-runtime', 'publicUrl', (current) => nextPublicUrl(current, accessUrl));
+            await attemptRow('web-runtime', 'publicUrl', (current) => nextPublicUrl(current, accessUrl, this.language));
         }
         if (!changed)
             return;

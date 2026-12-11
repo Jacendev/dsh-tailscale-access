@@ -14,6 +14,7 @@
  * fence answers 403 even for the panel, and the local panel's hints are
  * the way to see why. That is the intended behavior.
  */
+import { routeCopy } from "./copy.js";
 export const DEFAULT_ROUTE_PREFIX = '/tailscale-access';
 const MAX_BODY_BYTES = 128 * 1024;
 /** Operations that mutate Serve/login state; these require POST (GET stays read-only). */
@@ -115,7 +116,7 @@ export function registerRoutes(deps) {
                 // this op carries only a human message, never the URL.
                 const device = typeof body.device === 'string' ? body.device : '';
                 if (!device) {
-                    throw new ValidationError(controller.language === 'en' ? 'Missing target device' : '缺少目标设备');
+                    throw new ValidationError(routeCopy(controller.language).missingDevice);
                 }
                 return controller.sendLoginLink(device, signal);
             }
@@ -124,7 +125,7 @@ export function registerRoutes(deps) {
                 // is an SVG rendering of the token URL (no plain token text).
                 return controller.loginQr(signal);
             default:
-                throw new ValidationError(controller.language === 'en' ? `Unknown operation: ${op}` : `未知操作：${op}`);
+                throw new ValidationError(routeCopy(controller.language).unknownOperation(op));
         }
     };
     const handler = async (req, res) => {
@@ -163,16 +164,12 @@ export function registerRoutes(deps) {
             if (status === 500)
                 logger?.warn(`dsh-tailscale-access: ${op} failed`, error);
             // Neutral-English sentinel messages from readJson render in the
-            // controller's language (Minor: no hardcoded Chinese for `en`).
-            const en = controller.language === 'en';
+            // controller's language (no hardcoded Chinese for `en`).
+            const copy = routeCopy(controller.language);
             const message = error instanceof PayloadTooLargeError
-                ? en
-                    ? 'Request body too large'
-                    : '请求体过大'
+                ? copy.bodyTooLarge
                 : rawMessage === 'request body is not valid JSON'
-                    ? en
-                        ? 'Request body is not valid JSON'
-                        : '请求体不是合法 JSON'
+                    ? copy.bodyNotJson
                     : rawMessage;
             sendJson(res, status, { ok: false, error: message });
         }

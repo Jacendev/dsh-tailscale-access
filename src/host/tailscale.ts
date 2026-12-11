@@ -21,6 +21,7 @@
  */
 
 import path from 'node:path';
+import { classifyCopy, runCopy } from './copy.ts';
 import type { AccessFailure, AccessLanguage, ServeEntryView, ServeHandlerKind } from '../shared/types.ts';
 
 /** Structural slice of the subprocess service this module consumes. */
@@ -414,23 +415,20 @@ export function classifyCliFailure(
 ): AccessFailure {
   const text = `${stdout}\n${stderr}`;
   const en = language === 'en';
+  const copy = classifyCopy(language);
   const exitLabel = en ? String(exitCode ?? 'unknown') : String(exitCode ?? '未知');
   // Unknown-target (e.g. a DNS name that resolved to a non-Tailscale IP)
   // must surface verbatim, not be masked as a daemon outage.
   if (/unknown target|not a Tailscale IP/i.test(text)) {
     return {
       code: 'SERVE_FAILED',
-      message: en
-        ? `tailscale command failed (exit ${exitLabel}): ${tail(stderr) || tail(stdout)}`
-        : `tailscale 命令失败（退出码 ${exitLabel}）：${tail(stderr) || tail(stdout)}`,
+      message: copy.unknownTarget(exitLabel, tail(stderr) || tail(stdout)),
     };
   }
   if (/failed to connect to local tailscaled|doesn't appear to be running|tailscaled\.sock.*connect/i.test(text)) {
     return {
       code: 'DAEMON_DOWN',
-      message: en
-        ? 'The Tailscale daemon is not running (tailscaled unreachable).'
-        : 'Tailscale daemon 未运行（tailscaled 不可达）。',
+      message: copy.daemonDown,
       // systemctl is Linux-only; other platforms get no wrong-platform hint.
       ...(process.platform === 'linux' ? { hintCommand: 'sudo systemctl enable --now tailscaled' } : {}),
     };
@@ -438,18 +436,14 @@ export function classifyCliFailure(
   if (/access denied/i.test(text)) {
     return {
       code: 'ACCESS_DENIED',
-      message: en
-        ? 'The current user cannot write Serve config. Run the operator grant command in a terminal once (see hint), or run the enable command with sudo by hand.'
-        : '当前用户无权写入 Serve 配置。请在终端执行输出中的 operator 授权命令一次（见提示），或用 sudo 手工执行启用命令。',
+      message: copy.accessDenied,
       hintCommand: 'sudo tailscale set --operator=$USER',
     };
   }
   const detail = tail(stderr) || tail(stdout);
   return {
     code: 'SERVE_FAILED',
-    message: en
-      ? `tailscale command failed (exit ${exitLabel})${detail ? `: ${detail}` : ''}`
-      : `tailscale 命令失败（退出码 ${exitLabel}）${detail ? `：${detail}` : ''}`,
+    message: copy.generic(exitLabel, detail),
   };
 }
 
@@ -457,25 +451,6 @@ export interface RunOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   language?: AccessLanguage;
-}
-
-function runCopy(language: AccessLanguage) {
-  return language === 'en'
-    ? {
-        subprocessUnavailable: 'The subprocess service is unavailable; the tailscale CLI cannot run.',
-        cliNotFound: (name: string) =>
-          `tailscale executable not found (${name}). Install Tailscale, or set tailscalePath in config.`,
-        timeout: (ms: number, args: readonly string[]) => `tailscale command timed out (>${ms}ms): ${args.join(' ')}`,
-        cancelled: 'Operation cancelled.',
-        spawnFailed: (message: string) => `Failed to start tailscale: ${message}`,
-      }
-    : {
-        subprocessUnavailable: 'subprocess 服务不可用，无法运行 tailscale CLI。',
-        cliNotFound: (name: string) => `找不到 tailscale 可执行文件（${name}）。请确认已安装 Tailscale，或在配置中填写 tailscalePath。`,
-        timeout: (ms: number, args: readonly string[]) => `tailscale 命令超时（>${ms}ms）：${args.join(' ')}`,
-        cancelled: '操作已取消。',
-        spawnFailed: (message: string) => `无法启动 tailscale：${message}`,
-      };
 }
 
 function readCollectedInfo(

@@ -42,7 +42,8 @@ function jsExprOf(value) {
 function exprContainsQuoted(expr, value) {
     return expr.includes(`'${value}'`) || expr.includes(`"${value}"`);
 }
-export function nextTrustedHosts(current, dnsName) {
+export function nextTrustedHosts(current, dnsName, language = 'zh') {
+    const en = language === 'en';
     const literal = `'${dnsName}'`;
     if (current === undefined || current === null) {
         return { action: 'set', value: { __jsExpr: `[${literal}, ...(ctx.webStartup.trustedHosts ?? [])]` } };
@@ -54,16 +55,27 @@ export function nextTrustedHosts(current, dnsName) {
         if (expr.trim() === 'ctx.webStartup.trustedHosts') {
             return { action: 'set', value: { __jsExpr: `[${literal}, ...ctx.webStartup.trustedHosts]` } };
         }
-        return { action: 'refuse', reason: `connection.trustedHosts 是自定义表达式（${expr}），未自动改写` };
+        return {
+            action: 'refuse',
+            reason: en
+                ? `connection.trustedHosts is a custom expression (${expr}); not auto-rewritten`
+                : `connection.trustedHosts 是自定义表达式（${expr}），未自动改写`,
+        };
     }
     if (Array.isArray(current)) {
         if (current.includes(dnsName))
             return { action: 'skip' };
         return { action: 'set', value: [...current, dnsName] };
     }
-    return { action: 'refuse', reason: 'connection.trustedHosts 形态不识别，未自动改写' };
+    return {
+        action: 'refuse',
+        reason: en
+            ? 'connection.trustedHosts has an unrecognized shape; not auto-rewritten'
+            : 'connection.trustedHosts 形态不识别，未自动改写',
+    };
 }
-export function nextPublicUrl(current, accessUrl) {
+export function nextPublicUrl(current, accessUrl, language = 'zh') {
+    const en = language === 'en';
     if (current === undefined || current === null) {
         return { action: 'set', value: { __jsExpr: `ctx.webStartup.publicUrl ?? '${accessUrl}'` } };
     }
@@ -74,11 +86,21 @@ export function nextPublicUrl(current, accessUrl) {
         if (expr.trim() === 'ctx.webStartup.publicUrl') {
             return { action: 'set', value: { __jsExpr: `ctx.webStartup.publicUrl ?? '${accessUrl}'` } };
         }
-        return { action: 'refuse', reason: `web-runtime.publicUrl 是自定义表达式（${expr}），未自动改写` };
+        return {
+            action: 'refuse',
+            reason: en
+                ? `web-runtime.publicUrl is a custom expression (${expr}); not auto-rewritten`
+                : `web-runtime.publicUrl 是自定义表达式（${expr}），未自动改写`,
+        };
     }
     if (typeof current === 'string') {
         // A literal publicUrl is an explicit owner choice; never override it.
         return { action: 'skip' };
     }
-    return { action: 'refuse', reason: 'web-runtime.publicUrl 形态不识别，未自动改写' };
+    return {
+        action: 'refuse',
+        reason: en
+            ? 'web-runtime.publicUrl has an unrecognized shape; not auto-rewritten'
+            : 'web-runtime.publicUrl 形态不识别，未自动改写',
+    };
 }
