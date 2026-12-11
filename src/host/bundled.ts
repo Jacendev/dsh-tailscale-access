@@ -87,17 +87,18 @@ export const TAR_TIMEOUT_MS = 120_000;
 const MAX_REDIRECTS = 5;
 
 /**
- * sha256 pins for the default bundled version, verified against
- * `https://pkgs.tailscale.com/stable/tailscale_1.106.4_<arch>.tgz.sha256`
- * when pinned. Bump together with any DEFAULT_BUNDLED_VERSION change.
+ * sha256 pins for `DEFAULT_BUNDLED_VERSION` (keyed by arch only, so the
+ * version string lives in exactly one place — `tailscale.ts`), verified
+ * against the official `.sha256` file when pinned. Bump together with
+ * any `DEFAULT_BUNDLED_VERSION` change.
  */
-const PINNED_SHA256: Readonly<Record<string, string>> = {
-  '1.106.4:amd64': 'b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1',
-  '1.106.4:arm64': '60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d',
+const PINNED_SHA256_FOR_DEFAULT: Readonly<Record<BundledArch, string>> = {
+  amd64: 'b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1',
+  arm64: '60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d',
 };
 
 export function pinnedSha256(version: string, arch: BundledArch): string | null {
-  return PINNED_SHA256[`${version}:${arch}`] ?? null;
+  return version === DEFAULT_BUNDLED_VERSION ? (PINNED_SHA256_FOR_DEFAULT[arch] ?? null) : null;
 }
 
 export const TAR_CANDIDATES = ['/bin/tar', '/usr/bin/tar', '/usr/local/bin/tar', '/opt/homebrew/bin/tar'] as const;

@@ -21,6 +21,7 @@ import {
   validateTarListing,
 } from '../src/host/bundled.ts';
 import type { BundledLayout } from '../src/host/bundled.ts';
+import { DEFAULT_BUNDLED_VERSION } from '../src/host/tailscale.ts';
 
 function sha256Hex(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -123,6 +124,19 @@ async function tarAvailable(t: { skip(message: string): void }): Promise<boolean
     return false;
   }
 }
+
+describe('bundled version pin', () => {
+  it('READMEs name the same default version as the code pin', async () => {
+    // The version lives in tailscale.ts (DEFAULT_BUNDLED_VERSION) and the
+    // sha256 map is keyed by arch for that version only; the READMEs
+    // state it in prose + config table, so guard against drift here.
+    for (const name of ['README.md', 'README.zh.md']) {
+      const text = await readFile(new URL(`../${name}`, import.meta.url), 'utf8');
+      assert.ok(text.includes(DEFAULT_BUNDLED_VERSION), `${name} must mention ${DEFAULT_BUNDLED_VERSION}`);
+      assert.ok(!/1\.\d+\.\d+/.test(text.replaceAll(DEFAULT_BUNDLED_VERSION, '')), `${name} mentions a stale version`);
+    }
+  });
+});
 
 describe('validateTarListing', () => {
   it('rejects absolute, traversal, and link entries', () => {
