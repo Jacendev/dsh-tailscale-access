@@ -218,6 +218,27 @@ describe('ensureBundledBinaries (real download path, fake fetch)', () => {
     assert.ok(urls.some((url) => url.includes('/moved.tgz')));
   });
 
+  it('rejects redirects off the official Tailscale hosts (incl. https downgrade)', async (t) => {
+    if (!(await tarAvailable(t))) return;
+    for (const location of ['http://pkgs.tailscale.com/moved.tgz', 'https://evil.example.com/moved.tgz']) {
+      const { layout } = await makeLayout();
+      const fetchImpl = async (url: string) => {
+        if (url.includes('/moved.tgz')) throw new Error(`must not fetch redirected URL: ${url}`);
+        return {
+          ok: false,
+          status: 302,
+          headers: { get: (name: string) => (name.toLowerCase() === 'location' ? location : null) },
+          text: async () => '',
+          arrayBuffer: async () => new ArrayBuffer(0),
+        };
+      };
+      await assert.rejects(
+        ensureBundledBinaries(layout, '9.9.9', 'amd64', { fetchImpl: fetchImpl as never }),
+        /非官方下载地址/,
+      );
+    }
+  });
+
   it('declared oversize content-length is rejected before reading the body', async (t) => {
     if (!(await tarAvailable(t))) return;
     const { layout } = await makeLayout();

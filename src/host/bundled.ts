@@ -176,12 +176,31 @@ function timeoutSignal(timeoutMs: number): AbortSignal | undefined {
   return typeof timeout === 'function' ? timeout(timeoutMs) : undefined;
 }
 
+/**
+ * Download targets are official Tailscale hosts only: https, and
+ * `pkgs.tailscale.com` or another `*.tailscale.com` host (a CDN hop
+ * stays inside Tailscale's own domain). This matters most for a
+ * custom `tailscaleVersion`, whose checksum comes from the same
+ * origin as the tarball — a redirect to an arbitrary host (or an
+ * https→http downgrade) would make the tarball *and* its checksum
+ * attacker-controlled. The pinned sha256 already covers the default
+ * version; this keeps the custom-version fallback honest.
+ */
+function assertAllowedDownloadUrl(rawUrl: string): URL {
+  const parsed = new URL(rawUrl);
+  const host = parsed.hostname;
+  if (parsed.protocol !== 'https:' || (host !== 'pkgs.tailscale.com' && !host.endsWith('.tailscale.com'))) {
+    throw new Error(`拒绝重定向到非官方下载地址：${rawUrl}`);
+  }
+  return parsed;
+}
+
 async function fetchFollowingRedirects(
   fetchImpl: FetchLike,
   url: string,
   timeoutMs: number,
 ): Promise<FetchResponseLike> {
-  let current = url;
+  let current = assertAllowedDownloadUrl(url).href;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     const signal = timeoutSignal(timeoutMs);
     const response = await fetchImpl(current, { redirect: 'manual', ...(signal ? { signal } : {}) });
@@ -189,7 +208,7 @@ async function fetchFollowingRedirects(
       const location = response.headers?.get('location');
       if (!location) throw new Error(`下载重定向缺少 Location（HTTP ${response.status}）：${current}`);
       if (hop === MAX_REDIRECTS) throw new Error(`下载重定向过多：${url}`);
-      current = new URL(location, current).href;
+      current = assertAllowedDownloadUrl(new URL(location, current).href).href;
       continue;
     }
     if (!response.ok) throw new Error(`下载失败 HTTP ${response.status}：${current}`);
