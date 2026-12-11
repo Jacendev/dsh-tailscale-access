@@ -1424,8 +1424,10 @@ describe('login/logout', () => {
     assert.equal(result.ok, true);
     assert.ok(!String(result.summary).includes('login.tailscale.com'), 'summary must not carry the login URL');
     assert.ok(!JSON.stringify(result).includes('login.tailscale.com'), 'nested status must be redacted too');
+    assert.deepEqual((result.status as { peers: unknown[] }).peers, [], 'tool status must not carry the peer list');
     const panelStatus = await controller.status();
     assert.match(panelStatus.auth.url ?? '', /login\.tailscale\.com/, 'panel status keeps the URL');
+    assert.ok(panelStatus.peers.length > 0, 'panel status keeps the peer list for Taildrop picking');
   });
 
   it('fast-failing login is reported as failure, not success (Minor)', async () => {

@@ -68,27 +68,33 @@ export function createTailscaleAccessTool(controller: AccessController): Record<
   });
 
   /**
-   * Strip the login URL from tool-visible status unless the owner opted
-   * the tool into login control (M8). Applies to nested status objects
-   * too, not just summaries.
+   * Strip what the tool must not see from status objects (nested ones
+   * included, not just summaries): the login URL unless the owner opted
+   * the tool into login control, and the peer list always — device
+   * names/IPs serve only the panel's Taildrop target picker (there is
+   * deliberately no tool action for Taildrop), so they never enter
+   * model context.
    */
-  const redactLoginUrl = (status: AccessStatus): AccessStatus =>
-    controller.allowAgentLoginControl ? status : { ...status, auth: { ...status.auth, url: null } };
+  const redactForTool = (status: AccessStatus): AccessStatus => ({
+    ...status,
+    peers: [],
+    auth: controller.allowAgentLoginControl ? status.auth : { ...status.auth, url: null },
+  });
 
   const fromResult = (result: AccessResult, fallbackSummary: string): Record<string, unknown> => {
     if (result.ok) {
-      return { summary: fallbackSummary, ok: true, status: redactLoginUrl(result.status) };
+      return { summary: fallbackSummary, ok: true, status: redactForTool(result.status) };
     }
     const lines = [`${result.code}: ${result.message}`];
     if (result.hintCommand) lines.push(`hint command: ${result.hintCommand}`);
-    if (result.status) lines.push(summarize(redactLoginUrl(result.status)));
+    if (result.status) lines.push(summarize(redactForTool(result.status)));
     return {
       summary: lines.join('\n'),
       ok: false,
       code: result.code,
       message: result.message,
       hintCommand: result.hintCommand ?? null,
-      ...(result.status ? { status: redactLoginUrl(result.status) } : {}),
+      ...(result.status ? { status: redactForTool(result.status) } : {}),
     };
   };
 
@@ -129,7 +135,7 @@ export function createTailscaleAccessTool(controller: AccessController): Record<
       const signal = exec.signal;
       switch (action) {
         case 'status': {
-          const status = redactLoginUrl(await controller.status(signal));
+          const status = redactForTool(await controller.status(signal));
           return { summary: summarize(status), ok: true, status };
         }
         case 'enable': {
