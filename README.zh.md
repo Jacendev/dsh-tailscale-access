@@ -4,7 +4,7 @@
 
 English | [中文](README.zh.md)
 
-- 状态一目了然：五项状态（daemon / 登录 / Serve / 运行模式 / trusted-host），外加带复制按钮、可在另一台设备打开的干净地址 `https://<节点>.<tailnet>.ts.net/`。缺项时提示给出确切修复命令（重启命令、启动 daemon、登录）。
+- 状态一目了然：五项状态（daemon / 登录 / Serve / 运行模式 / trusted-host）。首次在另一台设备登录走面板的 Taildrop 发送或二维码，面板从不显示 token 地址。缺项时提示给出确切修复命令（重启命令、启动 daemon、登录）。
 - 一键启停：启用即发布回环后端（`serve --bg --yes http://127.0.0.1:<port>`）；关闭只外科移除本插件这一条（`serve --yes --https=443 off`），同 host:port 有其他挂载时拒绝执行。绝不整节点 reset。
 - token 不外露：状态/工具输出从不包含带 DSH launch token 的 URL。面板（仅此一处）可把完整登录链接用 Taildrop 发到你的其他设备或显示为二维码，免去手输长 token——链接只短暂存在于一次性的 `0600` 临时文件/二维码图中，用后即删/清除，不以文本出现在响应或日志里；之后靠签名 cookie 免登。
 - 同一控制器、两个调用方：设置面板与 `tailscale_access` 工具（`status` / `enable` / `disable`，以及默认面板专属的 `login`/`logout`）共用同一实现。
@@ -33,7 +33,7 @@ dsh --profile web --public-url https://<DNS名>/ --trusted-host <DNS名>   # 可
 
 ## 用法
 
-1. 打开「设置 → Tailscale 远程访问」：五行状态显示 daemon / 登录 / Serve / 运行模式 / trusted-host，下方的干净访问地址带复制按钮；或按提示逐项修复。
+1. 打开「设置 → Tailscale 远程访问」：五行状态显示 daemon / 登录 / Serve / 运行模式 / trusted-host；或按提示逐项修复。
 2. 「启用 Serve」发布 GUI；「关闭 Serve」需要二次确认点击，且只移除本插件这一条。「刷新状态」重读状态（仅登录 pending 期间轮询——每次读都会起两个 CLI 子进程）。
 3. 在另一台 tailnet 设备打开干净 URL。首次访问需要本机 DSH 启动行打印的 `?token=…` 地址，手动粘贴一次；之后干净 URL 直接保持登录。远程使用前先确认一轮对话和一次工具调用都正常。
 
@@ -49,7 +49,7 @@ agent 可通过 `tailscale_access` 工具做同样的事——但要克制：`st
 | 控制器 | `src/host/controller.ts` | 状态组装、提示矩阵、启用/关闭流程（含复查）；后端端口按探针 → 配置 → 3080 解析 |
 | 通道 | `src/host/routes.ts` | `/tailscale-access/*`，先过 connection 栅栏；GET 只读、POST 变更、fail-closed |
 | 工具 | `src/host/tool.ts` | 基于同一控制器的 `tailscale_access` agent 工具 |
-| Web | `src/web/client.js` | 设置页：五项状态、干净 URL 与复制、带复制按钮的提示、两段式关闭/退出确认、Taildrop + 二维码登录 |
+| Web | `src/web/client.js` | 设置页：五项状态、带复制按钮的提示、两段式关闭/退出确认、Taildrop + 二维码登录 |
 
 服务获取全程防御式：缺 subprocess、webServer、connection 或 tools 时只降级单个界面（工具/面板会说明原因），不会因单项缺失整包加载失败。
 

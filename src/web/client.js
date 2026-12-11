@@ -7,16 +7,16 @@
  * returns a Cordis plugin object.
  *
  * Surface: one `settings.section` page ("Tailscale 远程访问") with five
- * status rows, the clean token-free access URL with a copy button, host
- * hints with copy buttons, enable / two-step disable / two-step logout /
- * refresh actions, and the panel-only Taildrop + QR sign-in helpers. Data
+ * status rows, host hints with copy buttons, enable / two-step disable /
+ * two-step logout / refresh actions, and the panel-only Taildrop + QR
+ * sign-in helpers (the only ways to sign in on another device). Data
  * comes over the document-relative `tailscale-access/...` route; the panel
  * fetches on mount and after each action, polling every 3s only while an
  * interactive login is pending (every read spawns CLI subprocesses).
  *
  * Red line: this file never renders, copies, or builds a URL carrying
- * the DSH launch token. The only URL it touches is the clean
- * `https://<dns>/` from the Host status.
+ * the DSH launch token. The clean access URL from Host status is used
+ * only to gate the Taildrop/QR helpers — it is never displayed here.
  */
 
 window.__ModuleLoader__.load({
@@ -57,7 +57,6 @@ window.__ModuleLoader__.load({
       'row.trustedOn': '已配置',
       'row.trustedOff': '未配置',
       'row.trustedUnknown': '未知',
-      'row.accessUrl': '访问地址',
       'row.runtime': '运行模式',
       'runtime.system': '系统 tailscale',
       'runtime.bundled': '内置 tailscaled {version}',
@@ -115,7 +114,6 @@ window.__ModuleLoader__.load({
       'row.trustedOn': 'Configured',
       'row.trustedOff': 'Not configured',
       'row.trustedUnknown': 'Unknown',
-      'row.accessUrl': 'Access URL',
       'row.runtime': 'Runtime',
       'runtime.system': 'System tailscale',
       'runtime.bundled': 'Bundled tailscaled {version}',
@@ -237,7 +235,6 @@ window.__ModuleLoader__.load({
 .tsa-dot-idle{background:var(--dsw-alias-state-idle-primary)}
 .tsa-row-label{font-size:13px;color:var(--dsw-alias-label-secondary);flex:none;min-width:170px}
 .tsa-row-value{font-size:13px;word-break:break-all}
-.tsa-url{display:flex;flex-direction:column;gap:8px}
 .tsa-url-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tsa-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--dsw-alias-bg-layer-2,#f3f5f9);padding:6px 10px;border-radius:6px;word-break:break-all}
 .tsa-button{height:28px;padding:0 12px;border-radius:6px;border:0.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer;flex:none}
@@ -515,31 +512,6 @@ window.__ModuleLoader__.load({
           ),
         ),
       ];
-
-      if (status.accessUrl) {
-        const accessNode = { current: null };
-        children.push(
-          h(
-            'div',
-            { key: 'access-url', className: 'tsa-url' },
-            h(
-              'div',
-              { className: 'tsa-url-line' },
-              h('span', { className: 'tsa-row-label' }, t('row.accessUrl')),
-              h('code', { className: 'tsa-code', ref: (node) => { accessNode.current = node; } }, status.accessUrl),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'tsa-button',
-                  onClick: () => copy(status.accessUrl, 'accessUrl', accessNode.current),
-                },
-                copiedKey === 'accessUrl' ? t('action.copied') : t('action.copy'),
-              ),
-            ),
-          ),
-        );
-      }
 
       const onlinePeers = (status.peers ?? []).filter((peer) => peer.online && peer.dnsName);
       if (!status.accessUrl) {

@@ -4,7 +4,7 @@ A DeepSeek Harness (`dsh`) bundle that publishes this machine's Web GUI to **you
 
 English | [中文](README.zh.md)
 
-- **Status at a glance**: five status rows (daemon / login / Serve / runtime / trusted-host), plus the clean `https://<node>.<tailnet>.ts.net/` URL with a copy button to open on another device. Hints name the exact fix (restart command, daemon start, login) when something is missing.
+- **Status at a glance**: five status rows (daemon / login / Serve / runtime / trusted-host). First sign-in on another device goes through the panel's Taildrop send or QR code — the panel never displays a token URL. Hints name the exact fix (restart command, daemon start, login) when something is missing.
 - **Enable/disable in one click**: enable publishes the loopback backend (`serve --bg --yes http://127.0.0.1:<port>`); disable surgically removes only this plugin's entry (`serve --yes --https=443 off`) and refuses when other mounts share the host:port. Never a node-wide reset.
 - **Token stays out of sight**: status/tool outputs never contain a launch-token URL. The panel (only) can Taildrop the full sign-in link to another of your devices — or show it as a QR code — so you don't have to type the long token: it exists only transiently in a throwaway `0600` temp file / QR image, is deleted/cleared after use, and never appears as text in results or logs. The signed cookie does the rest.
 - **Same controller, two callers**: the settings panel and the `tailscale_access` tool (`status` / `enable` / `disable`, plus panel-gated `login`/`logout`) share one implementation.
@@ -33,7 +33,7 @@ dsh --profile web --public-url https://<DNSName>/ --trusted-host <DNSName>   # o
 
 ## Use
 
-1. Open **Settings → Tailscale access**. Five status rows show daemon / login / Serve / runtime / trusted-host, and the clean access URL below them has a copy button; or fix anything the hints list.
+1. Open **Settings → Tailscale access**. Five status rows show daemon / login / Serve / runtime / trusted-host; or fix anything the hints list.
 2. **Enable Serve** publishes the GUI; **Disable Serve** asks for a second confirming click and removes only this plugin's entry. **Refresh** re-reads state (the panel polls only while a login is pending — each read spawns two CLI subprocesses).
 3. On another tailnet device, open the clean URL. The first visit needs the `?token=…` URL printed by the local DSH startup line — paste it by hand once; afterwards the clean URL stays signed in. Confirm a chat round-trip and a tool call work before relying on it remotely.
 
@@ -49,7 +49,7 @@ The agent can do the same through the `tailscale_access` tool — sparingly: `st
 | Controller | `src/host/controller.ts` | Status assembly, hints matrix, enable/disable flows with recheck; backend-port resolution probe → config → 3080 |
 | Transport | `src/host/routes.ts` | `/tailscale-access/*` behind the connection fence; GET read-only, POST mutations, fail-closed |
 | Tool | `src/host/tool.ts` | `tailscale_access` agent tool over the same controller |
-| Web | `src/web/client.js` | Settings page: five status rows, clean URL + copy, hints with copy buttons, two-step disable/logout, Taildrop + QR sign-in |
+| Web | `src/web/client.js` | Settings page: five status rows, hints with copy buttons, two-step disable/logout, Taildrop + QR sign-in |
 
 Service access is defensive throughout: a missing subprocess, web server, connection, or tools service degrades one surface (the tool/panel still explain why) instead of failing the load.
 

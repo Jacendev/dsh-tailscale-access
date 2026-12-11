@@ -146,10 +146,11 @@ describe('client registration', () => {
     assert.match(source, /only numeric rects/);
     // First-screen failure offers a retry that actually reloads.
     assert.match(source, /state\.failed[\s\S]{0,600}setLoading\(true\)/);
-    // Clean access URL is rendered (with copy affordance keys localized).
-    assert.match(locales[0]!.dicts.zh['row.accessUrl'] ?? '', /访问地址/);
-    assert.match(locales[0]!.dicts.en['row.accessUrl'] ?? '', /Access URL/);
-    assert.match(source, /status\.accessUrl/);
+    // The clean access URL is never displayed/copied in the panel: it only
+    // gates the Taildrop/QR helpers. No access-URL label keys remain.
+    assert.equal(locales[0]!.dicts.zh['row.accessUrl'], undefined);
+    assert.equal(locales[0]!.dicts.en['row.accessUrl'], undefined);
+    assert.ok(!source.includes("t('row.accessUrl')"), 'panel must not render the access URL row');
   });
 
   it('danger/primary buttons keep their background on hover (readable text)', async () => {
@@ -465,16 +466,17 @@ describe('panel rendering (stateful hooks harness)', () => {
     panel.resolveState(1, panelStatus());
     await flushTicks();
     text = elementText(panel.harness.tree());
-    assert.match(text, /https:\/\/example\.tailnet\.ts\.net\//, 'panel recovers after retry');
+    assert.match(text, /example\.tailnet\.ts\.net/, 'panel recovers after retry (login row shows the DNS name)');
+    assert.ok(!text.includes('https://example.tailnet.ts.net/'), 'access URL itself is never displayed');
     panel.harness.unmount();
   });
 
-  it('renders status + access URL + full DNS option; armed send disarms when target vanishes', async () => {
+  it('renders status + full DNS option (no access URL shown); armed send disarms when target vanishes', async () => {
     const panel = await loadPanel();
     panel.resolveState(0, panelStatus());
     await flushTicks();
     let text = elementText(panel.harness.tree());
-    assert.match(text, /https:\/\/example\.tailnet\.ts\.net\//, 'clean access URL is rendered');
+    assert.ok(!text.includes('https://example.tailnet.ts.net/'), 'clean access URL must not be displayed in the panel');
     assert.match(text, /my-phone\.example\.tailnet\.ts\.net/, 'dropdown shows the full DNS name');
 
     click(findButton(panel.harness.tree(), '发送登录链接'));
@@ -525,8 +527,16 @@ describe('panel rendering (stateful hooks harness)', () => {
     // Manual refresh supersedes the poll (sequence guard).
     click(findButton(panel.harness.tree(), '刷新状态'));
     assert.equal(panel.stateCalls(), 3);
-    const statusC = panelStatus({ accessUrl: 'https://c.tailnet.ts.net/', auth: authPending });
-    const statusB = panelStatus({ accessUrl: 'https://b.tailnet.ts.net/', auth: authPending });
+    const statusC = panelStatus({
+      accessUrl: 'https://c.tailnet.ts.net/',
+      auth: authPending,
+      tailscale: { found: true, daemon: 'running', loggedIn: true, dnsName: 'c.tailnet.ts.net', backendState: 'Running' },
+    });
+    const statusB = panelStatus({
+      accessUrl: 'https://b.tailnet.ts.net/',
+      auth: authPending,
+      tailscale: { found: true, daemon: 'running', loggedIn: true, dnsName: 'b.tailnet.ts.net', backendState: 'Running' },
+    });
     panel.resolveState(2, statusC);
     await flushTicks();
     panel.resolveState(1, statusB); // stale poll response arrives late
