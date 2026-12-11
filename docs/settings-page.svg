@@ -1,0 +1,66 @@
+<svg width="880" height="620" viewBox="0 0 880 620" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Settings page mockup with example data" font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="16" y="16" width="848" height="588" rx="18" fill="#EEF1FB"/>
+  <rect x="32" y="32" width="816" height="556" rx="16" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <circle cx="62" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="82" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="102" cy="62" r="6" fill="#C3CDFB"/>
+  <text x="124" y="67" font-size="14" fill="#5B6B8C">设置</text>
+
+  <path d="M232 32V588" stroke="#E3E8FA" stroke-width="2"/>
+  <text x="64" y="128" font-size="15" fill="#5B6B8C">通用</text>
+  <text x="64" y="172" font-size="15" fill="#5B6B8C">外观</text>
+  <text x="64" y="216" font-size="15" fill="#5B6B8C">对话</text>
+  <text x="64" y="260" font-size="15" fill="#5B6B8C">插件</text>
+  <rect x="48" y="278" width="168" height="38" rx="10" fill="#4D6BFE"/>
+  <text x="64" y="302" font-size="15" font-weight="600" fill="#FFFFFF">Tailscale 远程访问</text>
+  <text x="64" y="360" font-size="15" fill="#5B6B8C">网络</text>
+
+  <text x="258" y="96" font-size="24" font-weight="700" fill="#1F2B5B">Tailscale 远程访问</text>
+  <text x="258" y="124" font-size="13.5" fill="#5B6B8C">仅在你的 tailnet 设备之间可达，绝不发布到公网。DSH 继续只在回环监听，</text>
+  <text x="258" y="144" font-size="13.5" fill="#5B6B8C">由 Tailscale Serve 反向代理。</text>
+
+  <rect x="258" y="160" width="566" height="190" rx="12" fill="#FFFFFF" stroke="#E3E8FA" stroke-width="2"/>
+  <circle cx="284" cy="179" r="6" fill="#2E9E5B"/>
+  <text x="304" y="184" font-size="13.5" fill="#5B6B8C">Tailscale daemon</text>
+  <text x="575" y="184" font-size="13.5" fill="#1F2B5B">运行中</text>
+  <path d="M258 198H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="217" r="6" fill="#2E9E5B"/>
+  <text x="304" y="222" font-size="13.5" fill="#5B6B8C">登录（tailnet）</text>
+  <text x="575" y="222" font-size="13.5" fill="#1F2B5B">example.tailnet.ts.net</text>
+  <path d="M258 236H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="255" r="6" fill="#2E9E5B"/>
+  <text x="304" y="260" font-size="13.5" fill="#5B6B8C">Serve 发布</text>
+  <text x="575" y="260" font-size="13.5" fill="#1F2B5B">已发布 → 127.0.0.1:3080</text>
+  <path d="M258 274H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="293" r="6" fill="#B7C0D8"/>
+  <text x="304" y="298" font-size="13.5" fill="#5B6B8C">运行模式</text>
+  <text x="575" y="298" font-size="13.5" fill="#1F2B5B">内置 tailscaled 1.106.4</text>
+  <path d="M258 312H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="331" r="6" fill="#2E9E5B"/>
+  <text x="304" y="336" font-size="13.5" fill="#5B6B8C">DSH 远程信任（trusted-host）</text>
+  <text x="575" y="336" font-size="13.5" fill="#1F2B5B">已配置</text>
+
+  <text x="258" y="384" font-size="14" font-weight="600" fill="#1F2B5B">访问地址</text>
+  <rect x="258" y="394" width="392" height="34" rx="8" fill="#F5F7FF" stroke="#D5DCFB"/>
+  <text x="274" y="416" font-size="13.5" fill="#1F2B5B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">https://example.tailnet.ts.net/</text>
+  <rect x="664" y="394" width="70" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="699" y="416" font-size="13.5" fill="#1F2B5B" text-anchor="middle">复制</text>
+
+  <text x="258" y="458" font-size="14" font-weight="600" fill="#1F2B5B">通过 Taildrop 发送登录链接到其他设备</text>
+  <rect x="258" y="468" width="310" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="274" y="490" font-size="12.5" fill="#1F2B5B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">my-phone.example.tailnet.ts.net</text>
+  <text x="548" y="490" font-size="13" fill="#5B6B8C">▾</text>
+  <rect x="584" y="468" width="118" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="643" y="490" font-size="13.5" fill="#1F2B5B" text-anchor="middle">发送登录链接</text>
+  <text x="258" y="522" font-size="12" fill="#5B6B8C">把含 token 的完整登录地址写成文件，经 Taildrop 发到所选设备；</text>
+  <text x="258" y="542" font-size="12" fill="#5B6B8C">在目标设备上打开文件完成登录后请删除该文件（图中设备名为示例）。</text>
+
+  <rect x="258" y="556" width="96" height="32" rx="8" fill="#E8ECF7"/>
+  <text x="306" y="577" font-size="13.5" fill="#8A97B5" text-anchor="middle">启用 Serve</text>
+  <rect x="366" y="556" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="414" y="577" font-size="13.5" fill="#1F2B5B" text-anchor="middle">关闭 Serve</text>
+  <rect x="474" y="556" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="522" y="577" font-size="13.5" fill="#1F2B5B" text-anchor="middle">刷新状态</text>
+  <rect x="582" y="556" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="630" y="577" font-size="13.5" fill="#1F2B5B" text-anchor="middle">退出登录</text>
+</svg>

@@ -53,6 +53,13 @@ agent 可通过 `tailscale_access` 工具做同样的事——但要克制：`st
 
 服务获取全程防御式：缺 subprocess、webServer、connection 或 tools 时只降级单个界面（工具/面板会说明原因），不会因单项缺失整包加载失败。
 
+## 界面预览
+
+插件详情页与设置页的效果示意，图中均为示例假信息（`example.tailnet.ts.net`、`my-phone.example.tailnet.ts.net`），不含真实设备、地址或 token：
+
+![插件详情页效果图（示例假信息）](docs/detail-page.svg)
+![设置页效果图（示例假信息）](docs/settings-page.svg)
+
 ## 安装
 
 从仓库直接安装：

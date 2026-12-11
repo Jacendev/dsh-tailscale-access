@@ -1,0 +1,56 @@
+<svg width="880" height="540" viewBox="0 0 880 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plugin detail page mockup with example data" font-family="system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="16" y="16" width="848" height="508" rx="18" fill="#EEF1FB"/>
+  <rect x="32" y="32" width="816" height="476" rx="16" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <circle cx="62" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="82" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="102" cy="62" r="6" fill="#C3CDFB"/>
+  <text x="124" y="67" font-size="14" fill="#5B6B8C">插件详情</text>
+  <rect x="772" y="48" width="52" height="26" rx="13" fill="#EDF1FF" stroke="#D5DCFB"/>
+  <text x="798" y="66" font-size="13" fill="#4D6BFE" text-anchor="middle">MIT</text>
+
+  <rect x="64" y="96" width="84" height="84" rx="18" fill="#EDF1FF" stroke="#4D6BFE" stroke-width="2"/>
+  <g transform="translate(82,114) scale(1.35)">
+    <circle cx="15" cy="21" r="6.5" stroke="#4D6BFE" stroke-width="3.2"/>
+    <circle cx="15" cy="21" r="2.4" fill="#1F2B5B"/>
+    <path d="M19.5 16.5 A9.5 9.5 0 0 1 28 8" stroke="#C3CDFB" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M21.5 8.5 H28.5 V15.5" stroke="#4D6BFE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="26.5" cy="25.5" r="4.5" stroke="#1F2B5B" stroke-width="2.6"/>
+    <circle cx="26.5" cy="25.5" r="1.4" fill="#1F2B5B"/>
+  </g>
+
+  <text x="172" y="134" font-size="30" font-weight="700" fill="#1F2B5B">Tailscale 远程访问</text>
+  <text x="172" y="164" font-size="15" fill="#5B6B8C">@local/dsh-tailscale-access · v0.6.0 · DeepSeek Harness 插件</text>
+
+  <text x="64" y="216" font-size="15" fill="#33405E">在自己的其他设备上打开本机 DSH Web GUI——仅限 tailnet 内，绝不发布到公网。</text>
+  <text x="64" y="242" font-size="15" fill="#33405E">在「设置 → Tailscale 远程访问」点一次「启用 Serve」即可：DSH 继续只监听回环、由</text>
+  <text x="64" y="268" font-size="15" fill="#33405E">Tailscale Serve 反向代理，默认这次点击还会自动信任本节点 DNS 名，不必加启动参数。</text>
+
+  <rect x="64" y="290" width="752" height="112" rx="14" fill="#F5F7FF" stroke="#D5DCFB" stroke-width="2"/>
+  <rect x="150" y="322" width="140" height="48" rx="9" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <rect x="162" y="334" width="80" height="8" rx="4" fill="#C3CDFB"/>
+  <rect x="162" y="350" width="56" height="8" rx="4" fill="#DDE3FC"/>
+  <path d="M306 346H338" stroke="#9AA6D8" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+  <path d="M332 339L342 346L332 353" stroke="#9AA6D8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M376 318L396 326V348C396 366 388 378 376 386C364 378 356 366 356 348V326L376 318Z" fill="#EDF1FF" stroke="#4D6BFE" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M368 350V342A8 8 0 0 1 384 342V350" stroke="#1F2B5B" stroke-width="4" stroke-linecap="round"/>
+  <rect x="366" y="350" width="20" height="16" rx="4" fill="#4D6BFE"/>
+  <path d="M412 346H444" stroke="#9AA6D8" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+  <path d="M438 339L448 346L438 353" stroke="#9AA6D8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="464" y="314" width="64" height="80" rx="12" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <rect x="488" y="326" width="16" height="4" rx="2" fill="#C3CDFB"/>
+  <rect x="474" y="338" width="44" height="16" rx="8" fill="#4D6BFE"/>
+  <rect x="474" y="362" width="44" height="7" rx="3.5" fill="#C3CDFB"/>
+  <rect x="474" y="374" width="30" height="7" rx="3.5" fill="#DDE3FC"/>
+
+  <text x="64" y="438" font-size="12" fill="#5B6B8C">许可证</text>
+  <text x="64" y="460" font-size="15" font-weight="600" fill="#1F2B5B">MIT</text>
+  <text x="220" y="438" font-size="12" fill="#5B6B8C">版本</text>
+  <text x="220" y="460" font-size="15" font-weight="600" fill="#1F2B5B">0.6.0</text>
+  <text x="340" y="438" font-size="12" fill="#5B6B8C">运行模式</text>
+  <text x="340" y="460" font-size="15" font-weight="600" fill="#1F2B5B">系统版或内置 tailscaled</text>
+  <text x="620" y="438" font-size="12" fill="#5B6B8C">平台</text>
+  <text x="620" y="460" font-size="15" font-weight="600" fill="#1F2B5B">Linux · macOS · Windows（系统版）</text>
+
+  <rect x="64" y="474" width="752" height="36" rx="9" fill="#1F2B5B"/>
+  <text x="84" y="497" font-size="13" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">插件 → 添加插件 → https://github.com/Jacendev/dsh-tailscale-access</text>
+</svg>
