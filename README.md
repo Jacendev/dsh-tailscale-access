@@ -57,8 +57,8 @@ Service access is defensive throughout: a missing subprocess, web server, connec
 
 Mockups of the plugin detail page and the settings page, rendered with example data only (`example.tailnet.ts.net`, `my-phone.example.tailnet.ts.net`) — no real devices, addresses, or tokens:
 
-![Plugin detail page (mockup with example data)](docs/detail-page.svg)
-![Settings page (mockup with example data)](docs/settings-page.svg)
+![Plugin detail page (mockup with example data)](docs/detail-page.en.svg)
+![Settings page (mockup with example data)](docs/settings-page.en.svg)
 
 ## Install
 

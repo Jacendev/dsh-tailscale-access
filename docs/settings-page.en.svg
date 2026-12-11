@@ -1,0 +1,63 @@
+<svg width="880" height="620" viewBox="0 0 880 620" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Settings page mockup with example data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <rect x="16" y="16" width="848" height="588" rx="18" fill="#EEF1FB"/>
+  <rect x="32" y="32" width="816" height="556" rx="16" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <circle cx="62" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="82" cy="62" r="6" fill="#C3CDFB"/>
+  <circle cx="102" cy="62" r="6" fill="#C3CDFB"/>
+  <text x="124" y="67" font-size="14" fill="#5B6B8C">Settings</text>
+
+  <path d="M232 32V588" stroke="#E3E8FA" stroke-width="2"/>
+  <text x="64" y="128" font-size="15" fill="#5B6B8C">General</text>
+  <text x="64" y="172" font-size="15" fill="#5B6B8C">Appearance</text>
+  <text x="64" y="216" font-size="15" fill="#5B6B8C">Conversation</text>
+  <text x="64" y="260" font-size="15" fill="#5B6B8C">Plugins</text>
+  <rect x="48" y="278" width="168" height="38" rx="10" fill="#4D6BFE"/>
+  <text x="64" y="302" font-size="15" font-weight="600" fill="#FFFFFF">Tailscale access</text>
+  <text x="64" y="360" font-size="15" fill="#5B6B8C">Network</text>
+
+  <text x="258" y="96" font-size="24" font-weight="700" fill="#1F2B5B">Tailscale access</text>
+  <text x="258" y="124" font-size="12.5" fill="#5B6B8C">Reachable only by your own tailnet devices — never published to the</text>
+  <text x="258" y="144" font-size="12.5" fill="#5B6B8C">public internet. DSH keeps listening on loopback; Tailscale Serve reverse-proxies it.</text>
+
+  <rect x="258" y="160" width="566" height="190" rx="12" fill="#FFFFFF" stroke="#E3E8FA" stroke-width="2"/>
+  <circle cx="284" cy="179" r="6" fill="#2E9E5B"/>
+  <text x="304" y="184" font-size="13.5" fill="#5B6B8C">Tailscale daemon</text>
+  <text x="575" y="184" font-size="13.5" fill="#1F2B5B">Running</text>
+  <path d="M258 198H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="217" r="6" fill="#2E9E5B"/>
+  <text x="304" y="222" font-size="13.5" fill="#5B6B8C">Login (tailnet)</text>
+  <text x="575" y="222" font-size="13.5" fill="#1F2B5B">example.tailnet.ts.net</text>
+  <path d="M258 236H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="255" r="6" fill="#2E9E5B"/>
+  <text x="304" y="260" font-size="13.5" fill="#5B6B8C">Serve publishing</text>
+  <text x="575" y="260" font-size="13.5" fill="#1F2B5B">Published → 127.0.0.1:3080</text>
+  <path d="M258 274H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="293" r="6" fill="#B7C0D8"/>
+  <text x="304" y="298" font-size="13.5" fill="#5B6B8C">Runtime</text>
+  <text x="575" y="298" font-size="13.5" fill="#1F2B5B">Bundled tailscaled 1.106.4</text>
+  <path d="M258 312H824" stroke="#EEF1FB" stroke-width="2"/>
+  <circle cx="284" cy="331" r="6" fill="#2E9E5B"/>
+  <text x="304" y="336" font-size="13.5" fill="#5B6B8C">DSH remote trust (trusted-host)</text>
+  <text x="575" y="336" font-size="13.5" fill="#1F2B5B">Configured</text>
+
+  <text x="258" y="382" font-size="14" font-weight="600" fill="#1F2B5B">Send the login link to another device (Taildrop)</text>
+  <rect x="258" y="392" width="310" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="274" y="414" font-size="12.5" fill="#1F2B5B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">my-phone.example.tailnet.ts.net</text>
+  <text x="548" y="414" font-size="13" fill="#5B6B8C">▾</text>
+  <rect x="584" y="392" width="118" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="643" y="414" font-size="13.5" fill="#1F2B5B" text-anchor="middle">Send login link</text>
+  <text x="258" y="446" font-size="12" fill="#5B6B8C">Writes the full token-bearing login URL to a file and sends it via Taildrop</text>
+  <text x="258" y="466" font-size="12" fill="#5B6B8C">to the selected device to finish first sign-in, then delete it (example device shown).</text>
+
+  <rect x="258" y="480" width="150" height="34" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="333" y="502" font-size="13.5" fill="#1F2B5B" text-anchor="middle">Show login QR code</text>
+
+  <rect x="258" y="530" width="96" height="32" rx="8" fill="#E8ECF7"/>
+  <text x="306" y="551" font-size="13.5" fill="#8A97B5" text-anchor="middle">Enable Serve</text>
+  <rect x="366" y="530" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="414" y="551" font-size="13.5" fill="#1F2B5B" text-anchor="middle">Disable Serve</text>
+  <rect x="474" y="530" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="522" y="551" font-size="13.5" fill="#1F2B5B" text-anchor="middle">Refresh</text>
+  <rect x="582" y="530" width="96" height="32" rx="8" fill="#FFFFFF" stroke="#D5DCFB" stroke-width="2"/>
+  <text x="630" y="551" font-size="13.5" fill="#1F2B5B" text-anchor="middle">Log out</text>
+</svg>
