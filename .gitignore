@@ -14,3 +14,4 @@ local-archive/
 # Local tooling scratch space
 .commandcode/
 .probe/
+.compat-check/
