@@ -19,7 +19,7 @@ import {
   nextPublicUrl,
   nextTrustedHosts,
 } from '../src/host/controller.ts';
-import { apply as applyPlugin } from '../src/host/index.ts';
+import { apply as applyPlugin, authenticatedUrlFromEntryUrl } from '../src/host/index.ts';
 import { registerRoutes } from '../src/host/routes.ts';
 import {
   buildDaemonArgs,
@@ -1736,7 +1736,7 @@ describe('sendLoginLink', () => {
 
   it('route POST returns a token-free envelope', async () => {
     const state = fakeState();
-    const { handler } = captureRoute(makeController(state), true);
+    const { handler } = captureRoute(makeController(state));
     const res = fakeRes();
     await handler(
       fakeReq('POST', '/tailscale-access/send-login-link', JSON.stringify({ device: 'my-phone' })) as never,
@@ -1852,7 +1852,7 @@ describe('qrcode', () => {
   });
 
   it('route POST login-qr returns token-free svg; GET is 405', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     const res = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/login-qr', '{}') as never, res as never);
     assert.equal(res.statusCode, 200);
@@ -1901,39 +1901,40 @@ function fakeReq(method: string, url: string, body = '') {
   };
 }
 
-function captureRoute(
-  controller: AccessController,
-  withConnection: boolean,
-  connectionImpl?: { requestRejection(request: { headers: unknown }): 401 | 403 | undefined },
-) {
+function captureRoute(controller: AccessController) {
   let handler: ((req: never, res: never) => unknown) | undefined;
+  let auth: unknown;
   const webServer = {
-    register(route: { kind: string; path: string; handler: never }) {
+    register(route: { kind: string; path: string; auth?: unknown; handler: never }) {
       assert.equal(route.kind, 'prefix');
       assert.equal(route.path, '/tailscale-access');
+      auth = route.auth;
       handler = route.handler;
       return () => undefined;
     },
   };
-  const dispose = registerRoutes({
-    controller,
-    webServer: webServer as never,
-    getConnection: () => connectionImpl ?? (withConnection ? { requestRejection: () => undefined } : undefined),
-  });
+  const dispose = registerRoutes({ controller, webServer: webServer as never });
   assert.ok(handler);
-  return { handler: handler!, dispose };
+  return { handler: handler!, dispose, auth };
 }
 
 describe('routes', () => {
-  it('missing connection service fails closed with 403', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), false);
+  it('registers the panel route with platform-required authentication', () => {
+    const { auth } = captureRoute(makeController(fakeState()));
+    assert.equal(auth, 'required');
+  });
+
+  it('dispatches without a plugin-local connection fence', async () => {
+    // The route owns no admission code any more: a request that reached the
+    // handler has already been admitted by the platform's required auth.
+    const { handler } = captureRoute(makeController(fakeState({ serveOn: true })));
     const res = fakeRes();
     await handler(fakeReq('GET', '/tailscale-access/state') as never, res as never);
-    assert.equal(res.statusCode, 403);
+    assert.equal(res.statusCode, 200);
   });
 
   it('GET on a mutating op is 405', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     for (const op of ['enable', 'disable', 'login', 'logout', 'cancel-login', 'send-login-link', 'login-qr']) {
       const res = fakeRes();
       await handler(fakeReq('GET', `/tailscale-access/${op}`) as never, res as never);
@@ -1943,7 +1944,7 @@ describe('routes', () => {
   });
 
   it('GET state returns the {ok,value} envelope', async () => {
-    const { handler } = captureRoute(makeController(fakeState({ serveOn: true })), true);
+    const { handler } = captureRoute(makeController(fakeState({ serveOn: true })));
     const res = fakeRes();
     await handler(fakeReq('GET', '/tailscale-access/state') as never, res as never);
     assert.equal(res.statusCode, 200);
@@ -1955,7 +1956,7 @@ describe('routes', () => {
 
   it('POST disable returns the controller result', async () => {
     const state = fakeState({ serveOn: true });
-    const { handler } = captureRoute(makeController(state), true);
+    const { handler } = captureRoute(makeController(state));
     const res = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/disable', '{}') as never, res as never);
     assert.equal(res.statusCode, 200);
@@ -1965,45 +1966,14 @@ describe('routes', () => {
   });
 
   it('unknown op is 400', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     const res = fakeRes();
     await handler(fakeReq('GET', '/tailscale-access/nope') as never, res as never);
     assert.equal(res.statusCode, 400);
   });
 
-  it('requestRejection throwing fails closed with 403', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true, {
-      requestRejection: () => {
-        throw new Error('fence exploded');
-      },
-    });
-    const res = fakeRes();
-    await handler(fakeReq('GET', '/tailscale-access/state') as never, res as never);
-    assert.equal(res.statusCode, 403);
-  });
-
-  it('401 from the fence is passed through and dispatch never runs', async () => {
-    const state = fakeState();
-    const { handler } = captureRoute(makeController(state), true, {
-      requestRejection: () => 401,
-    });
-    const res = fakeRes();
-    await handler(fakeReq('GET', '/tailscale-access/state') as never, res as never);
-    assert.equal(res.statusCode, 401);
-    assert.equal(state.calls.length, 0, 'controller must not be invoked');
-  });
-
-  it('authorization precedes dispatch (rejected unknown op is 403, not 400)', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true, {
-      requestRejection: () => 403,
-    });
-    const res = fakeRes();
-    await handler(fakeReq('GET', '/tailscale-access/nope') as never, res as never);
-    assert.equal(res.statusCode, 403);
-  });
-
   it('oversized body is 413', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     const res = fakeRes();
     await handler(
       fakeReq('POST', '/tailscale-access/send-login-link', 'x'.repeat(200 * 1024)) as never,
@@ -2013,14 +1983,14 @@ describe('routes', () => {
   });
 
   it('malformed JSON body is 400', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     const res = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/enable', '{bad json') as never, res as never);
     assert.equal(res.statusCode, 400);
   });
 
   it('missing device on send-login-link is 400 (localized)', async () => {
-    const { handler } = captureRoute(makeController(fakeState()), true);
+    const { handler } = captureRoute(makeController(fakeState()));
     const res = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/send-login-link', '{}') as never, res as never);
     assert.equal(res.statusCode, 400);
@@ -2028,7 +1998,7 @@ describe('routes', () => {
   });
 
   it('english controller localizes route errors', async () => {
-    const { handler } = captureRoute(makeController(fakeState(), { config: { language: 'en' } }), true);
+    const { handler } = captureRoute(makeController(fakeState(), { config: { language: 'en' } }));
     const res = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/send-login-link', '{}') as never, res as never);
     assert.equal(res.statusCode, 400);
@@ -2036,6 +2006,71 @@ describe('routes', () => {
     const badJson = fakeRes();
     await handler(fakeReq('POST', '/tailscale-access/enable', '{nope') as never, badJson as never);
     assert.match(badJson.body ?? '', /not valid JSON/);
+  });
+});
+
+/* ------------------------------------------------------------------ *
+ * Entry-URL login link (DSH 0.3 Token provider contribution)        *
+ * ------------------------------------------------------------------ */
+
+describe('entry-url login link', () => {
+  const baseUrl = 'https://example.tailnet.ts.net/';
+
+  it('collects the token URL an entry-URL provider contributes', () => {
+    const webServer = { kind: 'web server' };
+    const ctx = {
+      get: () => undefined,
+      emit: (subject: unknown, event: string, base: string, entries: Array<Record<string, unknown>>) => {
+        assert.equal(event, 'webserver/entry-url');
+        assert.equal(base, baseUrl);
+        assert.equal(subject, webServer, 'the WebServer instance is the event subject');
+        entries.push({ label: 'dsh web', url: `${baseUrl}?token=abc`, open: true });
+      },
+    };
+    assert.equal(authenticatedUrlFromEntryUrl(ctx as never, webServer, baseUrl), `${baseUrl}?token=abc`);
+  });
+
+  it('returns null without a WebServer instance or an emit hook', () => {
+    assert.equal(authenticatedUrlFromEntryUrl({ get: () => undefined } as never, undefined, baseUrl), null);
+    assert.equal(
+      authenticatedUrlFromEntryUrl({ get: () => undefined, emit: () => undefined } as never, {}, baseUrl),
+      null,
+    );
+  });
+
+  it('ignores empty or non-string URLs and survives a throwing collector', () => {
+    const empty = {
+      get: () => undefined,
+      emit: (_subject: unknown, _event: string, _base: string, entries: Array<{ url?: unknown }>) => {
+        entries.push({ url: '' }, {}, { url: 42 });
+      },
+    };
+    assert.equal(authenticatedUrlFromEntryUrl(empty as never, {}, baseUrl), null);
+    const throwing = { get: () => undefined, emit: () => { throw new Error('collector exploded'); } };
+    assert.equal(authenticatedUrlFromEntryUrl(throwing as never, {}, baseUrl), null);
+  });
+
+  it('returns the first contribution in listener order', () => {
+    const ctx = {
+      get: () => undefined,
+      emit: (_subject: unknown, _event: string, _base: string, entries: Array<{ url?: unknown }>) => {
+        entries.push({ url: 'https://first.example/' }, { url: 'https://second.example/' });
+      },
+    };
+    assert.equal(authenticatedUrlFromEntryUrl(ctx as never, {}, baseUrl), 'https://first.example/');
+  });
+
+  it('prefers the entry the application would open', () => {
+    const ctx = {
+      get: () => undefined,
+      emit: (_subject: unknown, _event: string, _base: string, entries: Array<Record<string, unknown>>) => {
+        entries.push(
+          { label: 'clean', url: 'https://clean.example/', open: false },
+          { label: 'dsh web', url: `${baseUrl}?token=abc`, open: true },
+        );
+      },
+    };
+    assert.equal(authenticatedUrlFromEntryUrl(ctx as never, {}, baseUrl), `${baseUrl}?token=abc`);
   });
 });
 
@@ -2067,16 +2102,19 @@ describe('plugin registration', () => {
     assert.equal(toolRegistered, false);
     assert.deepEqual(
       injectCallbacks.map((entry) => entry.deps),
-      [['webServer'], ['tools']],
+      [['webServer', 'connection'], ['tools']],
     );
 
-    // webServer appears later; only the panel surface registers.
+    // webServer and the 0.3-style connection appear later; only the panel
+    // surface registers. The connection stub has no requestRejection, which is
+    // how 0.3 (platform route auth) presents itself.
     services.webServer = {
       register: () => {
         routeRegistered = true;
         return () => routeDisposals.push('route');
       },
     };
+    services.connection = {};
     const scoped = { effect: (factory: () => unknown) => factory(), get: fakeCtx.get };
     injectCallbacks.find((entry) => entry.deps.includes('webServer'))!.callback(scoped as never);
     assert.equal(routeRegistered, true);
@@ -2094,6 +2132,57 @@ describe('plugin registration', () => {
 
     // Unload cleanup runs without throwing (controller dispose included).
     assert.equal(typeof dispose, 'function');
+    dispose!();
+  });
+
+  it('refuses the panel route on a pre-0.3 connection (no platform auth)', () => {
+    // Only an explicitly version-exempted load can reach this state: the
+    // engines gate otherwise refuses the build. The route must stay disabled
+    // because that DSH ignores auth: 'required', and the removed fence cannot
+    // authenticate requests any more.
+    const services: Record<string, unknown> = {};
+    const injectCallbacks: Array<{ deps: string[]; callback: (scoped: never) => void }> = [];
+    const warnings: string[] = [];
+    let routeRegistered = false;
+    let toolRegistered = false;
+    const fakeCtx = {
+      get: (key: string) => services[key],
+      effect: (factory: () => unknown) => factory(),
+      inject: (deps: string[], callback: (scoped: never) => void) => {
+        injectCallbacks.push({ deps, callback });
+      },
+      logger: { warn: (message: string) => warnings.push(message), info: () => undefined },
+    };
+    const previousDshHome = process.env.DSH_HOME;
+    process.env.DSH_HOME = path.join(tmpdir(), `dsh-tsa-guard-${process.pid}`);
+    const dispose = applyPlugin(fakeCtx as never, {});
+    process.env.DSH_HOME = previousDshHome;
+
+    services.webServer = {
+      register: () => {
+        routeRegistered = true;
+        return () => undefined;
+      },
+    };
+    // 0.2.2 shape: the Connection fence method still exists.
+    services.connection = { requestRejection: () => undefined };
+    const scoped = { effect: (factory: () => unknown) => factory(), get: fakeCtx.get };
+    injectCallbacks.find((entry) => entry.deps.includes('webServer'))!.callback(scoped as never);
+    assert.equal(routeRegistered, false, 'the panel route must stay disabled without platform auth');
+    assert.ok(
+      warnings.some((message) => message.includes('no route authentication')),
+      'the refusal must be logged',
+    );
+
+    // The tool surface is independent and still registers.
+    services.tools = {
+      register: () => {
+        toolRegistered = true;
+        return () => undefined;
+      },
+    };
+    injectCallbacks.find((entry) => entry.deps.includes('tools'))!.callback(scoped as never);
+    assert.equal(toolRegistered, true);
     dispose!();
   });
 });

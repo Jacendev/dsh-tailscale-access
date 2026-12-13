@@ -11,7 +11,7 @@ English | [中文](README.zh.md)
 
 ## Prerequisites (owner-run, once)
 
-**Requirements**: DeepSeek Harness (`dsh`) 0.2.2 line with the web profile (`engines.dsh: >=0.2.2-rc.5 <0.3.0-0`). **This is the last release for the 0.2 line: DSH 0.3.0 and later need v0.7.0+**, and the plugin manager refuses an incompatible release instead of loading it. Node.js >= 24.9.0 is the runtime baseline DSH itself requires; building/testing from source uses the same toolchain. Developed and tested against `dsh 0.2.2-rc.5` and Tailscale 1.106.4. The plugin reaches host services (`subprocess`, `webServer`, `connection`, `tools`, `configEditor`) through structural interfaces only — if a future DSH reshapes any of them, the affected surface degrades to explanatory hints instead of failing the load.
+**Requirements**: DeepSeek Harness (`dsh`) 0.3 line (`engines.dsh: >=0.3.0-0 <0.4.0-0`) with the web profile, and Node.js `^24.22.3 || >=26.13.1` (DSH 0.3's own runtime baseline). Developed and tested against `dsh 0.3.0-rc.1` and Tailscale 1.106.4. The 0.2.2-rc.5 line is served by the final 0.2-line build, v0.6.1 (`engines.dsh: >=0.2.2-rc.5 <0.3.0-0`); install that tag on a 0.2 profile (see [Compatibility](#compatibility)). The plugin reaches host services (`subprocess`, `webServer`, `connection`, `tools`, `configEditor`) through structural interfaces only — if a future DSH reshapes any of them, the affected surface degrades to explanatory hints instead of failing the load.
 
 Two runtimes are supported; **`tailscaleMode: 'auto'` (the code default) uses the system install when present and falls back to the bundled daemon otherwise** — the machine does not need Tailscale pre-installed. **Note:** this bundle's shipped `cordis.patch.yml` pins `tailscaleMode: 'bundled'` for new installs, so a fresh install runs its own bundled node until you change that line to `'system'`/`'auto'`.
 
@@ -47,7 +47,7 @@ The agent can do the same through the `tailscale_access` tool — sparingly: `st
 |---|---|---|
 | CLI runner + parsers | `src/host/tailscale.ts` | Fixed argv through `ctx.subprocess` (no shell), defensive `status --json` / `serve status --json` parsers, failure classification, disable planner |
 | Controller | `src/host/controller.ts` | Status assembly, hints matrix, enable/disable flows with recheck; backend-port resolution probe → config → 3080 |
-| Transport | `src/host/routes.ts` | `/tailscale-access/*` behind the connection fence; GET read-only, POST mutations, fail-closed |
+| Transport | `src/host/routes.ts` | `/tailscale-access/*` behind DSH's required route authentication (`auth: 'required'`); GET read-only, POST mutations |
 | Tool | `src/host/tool.ts` | `tailscale_access` agent tool over the same controller |
 | Web | `src/web/client.js` | Settings page: five status rows, hints with copy buttons, two-step disable/logout, Taildrop + QR sign-in |
 
@@ -77,6 +77,21 @@ plugin_manager install_bundle https://github.com/Jacendev/dsh-tailscale-access
 The plugin manager takes a hosted repository URL as above, its `github:Jacendev/dsh-tailscale-access` shorthand, an npm spec, a tarball, or an absolute path. A relative path, and a `~/` form, is refused — to develop against a local clone, pass that clone's absolute path.
 
 The Host modules are TypeScript in `src/`, compiled to plain JavaScript in `dist/` by `tsc` — and the compiled output is committed to this repository, so installing from the URL above needs no build step and no build permission. (Compiled entry matters: an installed bundle lives under the profile's `node_modules`, where Node refuses to strip types from `.ts` files.)
+
+## Compatibility
+
+| Plugin build | DSH line (`engines.dsh`) | Admission and sign-in |
+| --- | --- | --- |
+| v0.7.0 and later (this branch) | `>=0.3.0-0 <0.4.0-0` | Route admission is platform-owned (`auth: 'required'` → Connection + Token); browser sign-in links come from DSH's `webserver/entry-url` providers. |
+| v0.6.1 (tag) | `>=0.2.2-rc.5 <0.3.0-0` | Last 0.2-line build; the plugin keeps its own Connection fence. |
+
+The plugin manager's `engines.dsh` gate skips a bundle whose build does not match the running DSH, so a 0.2 profile never loads the 0.3 build and vice versa. **Do not grant a version exemption to run v0.7.0 on the 0.2 line**: DSH 0.2 has no route-level authentication, and this build therefore skips the panel route there (the browser panel bundle still loads, but the panel's Host route stays disabled and only the agent tool remains usable), instead of exposing it unauthenticated. On a 0.2.2 profile install the tag instead of the default branch:
+
+```
+Plugins → Add plugin → https://github.com/Jacendev/dsh-tailscale-access#v0.6.1
+```
+
+DSH 0.3 moved browser-login URL minting into its Token provider and removed the Connection methods the plugin used before. The panel's Taildrop/QR helpers therefore collect the signed URL through the `webserver/entry-url` event that DSH's providers contribute to; status and tool output still never contain a token URL.
 
 ## Configuration
 

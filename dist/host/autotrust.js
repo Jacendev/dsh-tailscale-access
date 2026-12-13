@@ -25,7 +25,7 @@ export class AutoTrustAbort extends Error {
 /**
  * Strict lowercase hostname: labels 1–63 chars, total ≤253, no uppercase.
  * The value is embedded verbatim into `!!js` expressions and compared
- * against fence state, so anything looser risks a mismatch (or worse).
+ * against DSH trusted-host state, so anything looser risks a mismatch (or worse).
  */
 const DNS_HOST_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
 export function isValidDnsHost(value) {

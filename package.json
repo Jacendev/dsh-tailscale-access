@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-tailscale-access",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Publish this machine's DSH Web GUI to your own tailnet devices via Tailscale Serve, with a status panel and an agent tool.",
@@ -45,8 +45,8 @@
     "typescript": "^5.9.0"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0-0",
-    "node": ">=24.9.0"
+    "dsh": ">=0.3.0-0 <0.4.0-0",
+    "node": "^24.22.3 || >=26.13.1"
   },
   "license": "MIT"
 }

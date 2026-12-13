@@ -112,8 +112,8 @@ export interface DshProbes {
   advertisedUrl(): string | null;
   allowsRemoteAuthorities(): boolean | null;
   /**
-   * Build the launch-token URL for a clean base URL, via the connection
-   * service. SENSITIVE: callers must never log or return the result —
+   * Build the launch-token URL for a clean base URL from DSH's entry-URL
+   * providers. SENSITIVE: callers must never log or return the result —
    * its only sanctioned use is the Taildrop send path below.
    */
   authenticatedUrl?(baseUrl: string): string | null;

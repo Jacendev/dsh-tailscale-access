@@ -11,7 +11,7 @@ English | [中文](README.zh.md)
 
 ## 前置（机主手工，一次即可）
 
-**要求**：带 web profile 的 DeepSeek Harness（`dsh`）0.2.2 线（`engines.dsh: >=0.2.2-rc.5 <0.3.0-0`）。**这是 0.2 线的最后一个版本：DSH 0.3.0 及以后需要 v0.7.0+**，插件管理器会拒绝加载不兼容的版本而不是静默加载。Node.js >= 24.9.0 是 DSH 自身的运行时基线，从源码构建/测试使用同一工具链。开发与测试基线：`dsh 0.2.2-rc.5`、Tailscale 1.106.4。插件仅通过结构化接口访问宿主服务（`subprocess`、`webServer`、`connection`、`tools`、`configEditor`）——未来 DSH 若改动其中任一接口，受影响的界面会降级为说明性提示，而不会导致整个插件加载失败。
+**要求**：带 web profile 的 DeepSeek Harness（`dsh`）0.3 线（`engines.dsh: >=0.3.0-0 <0.4.0-0`），Node.js `^24.22.3 || >=26.13.1`（DSH 0.3 自身的运行时基线）。开发与测试基线：`dsh 0.3.0-rc.1`、Tailscale 1.106.4。0.2.2-rc.5 线由 0.2 线的最后一个版本 v0.6.1（`engines.dsh: >=0.2.2-rc.5 <0.3.0-0`）继续服务，0.2 profile 上请安装该 tag（见[兼容性](#兼容性)）。插件仅通过结构化接口访问宿主服务（`subprocess`、`webServer`、`connection`、`tools`、`configEditor`）——未来 DSH 若改动其中任一接口，受影响的界面会降级为说明性提示，而不会导致整个插件加载失败。
 
 支持两种运行时；**`tailscaleMode: 'auto'`（代码默认）优先用系统安装、缺失时自动回退内置守护进程**——机器上不装 Tailscale 也能用。**注意：** 本 bundle 自带的 `cordis.patch.yml` 为新装钉了 `tailscaleMode: 'bundled'`，所以全新安装默认用内置节点；把该行改成 `'system'`/`'auto'` 即可回到跟随系统版。
 
@@ -47,7 +47,7 @@ agent 可通过 `tailscale_access` 工具做同样的事——但要克制：`st
 |---|---|---|
 | CLI 运行器与解析器 | `src/host/tailscale.ts` | 经 `ctx.subprocess` 以固定 argv（无 shell）运行命令、`status --json` / `serve status --json` 防御式解析、失败分类、关闭规划器 |
 | 控制器 | `src/host/controller.ts` | 状态组装、提示矩阵、启用/关闭流程（含复查）；后端端口按探针 → 配置 → 3080 解析 |
-| 通道 | `src/host/routes.ts` | `/tailscale-access/*`，先过 connection 栅栏；GET 只读、POST 变更、fail-closed |
+| 通道 | `src/host/routes.ts` | `/tailscale-access/*`，由 DSH 的路由级必需认证（`auth: 'required'`）准入；GET 只读、POST 变更 |
 | 工具 | `src/host/tool.ts` | 基于同一控制器的 `tailscale_access` agent 工具 |
 | Web | `src/web/client.js` | 设置页：五项状态、带复制按钮的提示、两段式关闭/退出确认、Taildrop + 二维码登录 |
 
@@ -77,6 +77,21 @@ plugin_manager install_bundle https://github.com/Jacendev/dsh-tailscale-access
 插件管理器接受托管仓库 URL（如上）、`github:Jacendev/dsh-tailscale-access` 简写、npm 包名、tarball，以及绝对路径。相对路径与 `~/` 形式会被拒绝；用本地克隆开发时请传绝对路径。
 
 Host 模块以 TypeScript 写在 `src/`，由 `tsc` 编译为 `dist/` 下的纯 JavaScript，且编译产物随仓提交，因此按上方从 URL 安装不需要构建步骤或构建权限。（编译入口的原因：已安装 bundle 位于 profile 的 `node_modules` 下，Node 会拒绝剥离 `.ts` 类型。）
+
+## 兼容性
+
+| 插件版本 | DSH 线（`engines.dsh`） | 准入与登录 |
+| --- | --- | --- |
+| v0.7.0 及以后（当前分支） | `>=0.3.0-0 <0.4.0-0` | 路由准入由平台负责（`auth: 'required'` → Connection + Token）；浏览器登录链接取自 DSH 的 `webserver/entry-url` 提供方。 |
+| v0.6.1（tag） | `>=0.2.2-rc.5 <0.3.0-0` | 0.2 线的最后一个版本；保留插件自带的 Connection 栅栏。 |
+
+插件管理器的 `engines.dsh` 闸门会跳过与当前 DSH 不匹配的整包，因此 0.2 profile 不会加载 0.3 构建（反之亦然）。**不要在 0.2 线给 v0.7.0 授版本豁免**：DSH 0.2 没有路由级认证，本构建会因此跳过面板路由（浏览器面板 bundle 仍会加载，但面板的 Host 路由保持禁用，仅 agent 工具可用），而不是把面板裸奔暴露。在 0.2.2 profile 上请安装 tag 而不是默认分支：
+
+```
+插件 → 添加插件 → https://github.com/Jacendev/dsh-tailscale-access#v0.6.1
+```
+
+DSH 0.3 把浏览器登录 URL 的铸造移入其 Token Provider，并删除了本插件此前使用的 Connection 方法。因此面板的 Taildrop/二维码辅助改为通过 DSH 提供方贡献的 `webserver/entry-url` 事件取回签名 URL；状态与工具输出仍然从不包含 token 地址。
 
 ## 配置
 

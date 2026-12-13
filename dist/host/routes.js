@@ -4,15 +4,18 @@
  * A third-party plugin has no generated Remote namespace, so the channel
  * is one exact HTTP route on the Host web server — the same shape the
  * timewindow plugin uses. The browser half fetches it document-relative;
- * the Host registers the absolute form and applies the Connection fence
- * first, which is what authenticates the request and stops cross-site
- * access. Mutating ops are POST-only; everything is fail-closed when the
- * connection service is missing.
+ * the Host registers the absolute form with `auth: 'required'`, so the
+ * platform (webServer -> Connection) authenticates the request and applies
+ * the Host/Origin fence before the handler runs. Mutating ops are POST-only.
  *
  * Note: from a remote device this route is only reachable once
  * DSH itself trusts the tailnet host (`--trusted-host`); before that the
- * fence answers 403 even for the panel, and the local panel's hints are
+ * platform answers 403 even for the panel, and the local panel's hints are
  * the way to see why. That is the intended behavior.
+ *
+ * This module intentionally registers no authentication of its own. DSH 0.3
+ * retired `connection.requestRejection()` and owns route admission; a
+ * second, plugin-local fence would duplicate the platform's decision.
  */
 import { routeCopy } from "./copy.js";
 export const DEFAULT_ROUTE_PREFIX = '/tailscale-access';
@@ -67,34 +70,6 @@ export function registerRoutes(deps) {
     // trailing slash in the config must not shift every operation name by one.
     const basePath = (deps.basePath ?? DEFAULT_ROUTE_PREFIX).replace(/\/+$/, '') || DEFAULT_ROUTE_PREFIX;
     const logger = deps.logger;
-    let warnedMissingConnection = false;
-    const authorize = (req, res) => {
-        const connection = deps.getConnection?.();
-        if (!connection) {
-            // Fail closed: the connection fence is what authenticates the request.
-            if (!warnedMissingConnection) {
-                warnedMissingConnection = true;
-                logger?.warn('dsh-tailscale-access: connection service unavailable; rejecting route requests');
-            }
-            res.statusCode = 403;
-            res.end();
-            return true;
-        }
-        try {
-            const rejection = connection.requestRejection({ headers: req.headers });
-            if (rejection === undefined)
-                return false;
-            res.statusCode = rejection;
-            res.end();
-            return true;
-        }
-        catch (error) {
-            logger?.warn('dsh-tailscale-access: route authorization failed', error);
-            res.statusCode = 403;
-            res.end();
-            return true;
-        }
-    };
     const dispatchOperation = async (op, raw, signal) => {
         const body = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? raw : {};
         switch (op) {
@@ -129,8 +104,6 @@ export function registerRoutes(deps) {
         }
     };
     const handler = async (req, res) => {
-        if (authorize(req, res))
-            return;
         const method = (req.method ?? 'GET').toUpperCase();
         if (method !== 'GET' && method !== 'POST') {
             res.statusCode = 405;
@@ -179,6 +152,9 @@ export function registerRoutes(deps) {
         // The web server matches `path === prefix || path.startsWith(`${prefix}/`)`,
         // so the registered prefix never carries a trailing slash.
         path: basePath,
+        // Platform-owned admission: rejects unauthenticated and untrusted-source
+        // requests before the handler runs.
+        auth: 'required',
         handler: handler,
     });
 }
